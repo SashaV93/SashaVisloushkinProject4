@@ -1,0 +1,73 @@
+{
+  "info": {
+    "name": "Sasha Chat",
+    "description": "REST API of the AI chat. Run \"Start conversation\" first: it saves the conversation id for the other requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000/api" },
+    { "key": "conversationId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Start conversation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('conversationId', pm.response.json().conversationId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/conversations",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"content\": \"Tell me a one-liner programming joke\" }", "options": { "raw": { "language": "json" } } }
+      }
+    },
+    {
+      "name": "Continue conversation",
+      "event": [
+        {
+          "listen": "test",
+          "script": { "type": "text/javascript", "exec": ["pm.test('Status is 201', () => pm.response.to.have.status(201));"] }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/conversations/{{conversationId}}/messages",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"content\": \"still one-liner, but change the subject\" }", "options": { "raw": { "language": "json" } } }
+      }
+    },
+    {
+      "name": "Get all conversations",
+      "event": [
+        {
+          "listen": "test",
+          "script": { "type": "text/javascript", "exec": ["pm.test('Status is 200', () => pm.response.to.have.status(200));"] }
+        }
+      ],
+      "request": { "method": "GET", "url": "{{baseUrl}}/conversations" }
+    },
+    {
+      "name": "Get conversation messages",
+      "event": [
+        {
+          "listen": "test",
+          "script": { "type": "text/javascript", "exec": ["pm.test('Status is 200', () => pm.response.to.have.status(200));"] }
+        }
+      ],
+      "request": { "method": "GET", "url": "{{baseUrl}}/conversations/{{conversationId}}/messages" }
+    }
+  ]
+}
